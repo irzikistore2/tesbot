@@ -27,6 +27,7 @@ def build_main_menu() -> InlineKeyboardMarkup:
             [InlineKeyboardButton("📘 Bantuan", callback_data="menu_help")],
             [InlineKeyboardButton("🏓 Ping", callback_data="menu_ping")],
             [InlineKeyboardButton("ℹ️ Info Akun Saya", callback_data="menu_me")],
+            [InlineKeyboardButton("📋 Salin ID Telegram", callback_data="menu_copy_id")],
         ]
     )
 
@@ -100,12 +101,23 @@ async def menu_callback_handler(client: Client, callback_query: CallbackQuery):
         text = "Pong! ✅"
     elif data == "menu_me":
         text = format_user_info(callback_query.from_user)
+    elif data == "menu_copy_id":
+        user_id = callback_query.from_user.id if callback_query.from_user else "-"
+        text = (
+            "📋 ID Telegram kamu ditampilkan di bawah.\n"
+            "Tap/tekan lama pada angka untuk menyalin:\n"
+            f"`{user_id}`"
+        )
     else:
         text = "Menu tidak dikenali."
 
     if callback_query.message:
         await callback_query.message.edit_text(text, reply_markup=build_main_menu())
-    await callback_query.answer()
+
+    if data == "menu_copy_id" and callback_query.from_user:
+        await callback_query.answer(f"ID kamu: {callback_query.from_user.id}", show_alert=True)
+    else:
+        await callback_query.answer()
 
 
 @app.on_message(filters.text & filters.private)
